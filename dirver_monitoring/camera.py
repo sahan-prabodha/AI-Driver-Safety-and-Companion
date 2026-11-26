@@ -1,7 +1,7 @@
 # Press q to exit for now
 import cv2
 
-cap = cv2.VideoCapture(0)yy
+cap = cv2.VideoCapture(0)
 
 if not cap.isOpened():
     print("Cannot access webcam!")
