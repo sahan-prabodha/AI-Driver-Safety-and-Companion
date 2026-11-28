@@ -228,3 +228,7 @@ __marimo__/
 #Python Virtual Environment
 .venv/
 venv/
+
+# Operating system files
+.DS_Store
+Thumbs.db
