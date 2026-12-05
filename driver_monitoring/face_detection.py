@@ -35,12 +35,9 @@ class FaceDetector:
         )
 
     # Face Detection
-    def detect_face(self, frame):
+    def detect_faces(self, frame):
 
-        rgb_frame = cv2.cvtColor(
-            frame,
-            cv2.COLOR_BGR2RGB
-        )
+        rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
         mp_image = mp.Image(
             image_format=mp.ImageFormat.SRGB,
@@ -49,19 +46,23 @@ class FaceDetector:
 
         results = self.face_detector.detect(mp_image)
 
+        faces = []
+
         if not results.detections:
-            return None
+            return faces
 
-        detection = results.detections[0]
+        for detection in results.detections:
 
-        bounding_box = detection.bounding_box
+            bounding_box = detection.bounding_box
 
-        x = bounding_box.origin_x
-        y = bounding_box.origin_y
-        w = bounding_box.width
-        h = bounding_box.height
+            x = bounding_box.origin_x
+            y = bounding_box.origin_y
+            w = bounding_box.width
+            h = bounding_box.height
 
-        return x, y, w, h
+            faces.append((x, y, w, h))
+
+        return faces
 
     # Release Face Detector
     def release(self):
