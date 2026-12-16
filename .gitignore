@@ -232,3 +232,5 @@ venv/
 # Operating system files
 .DS_Store
 Thumbs.db
+ai_companion/voices/
+ai_companion/reply.wav

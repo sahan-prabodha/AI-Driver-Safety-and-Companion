@@ -1,5 +1,7 @@
 import re  #python regex tool,used tp split sentences
 from ollama import chat
+import time
+from ai_companion.speechOutput import speak
 
 modelName = "llama3.2:1b"
 
@@ -31,24 +33,25 @@ locationWords = ["nearest", "nearby", "near me", "rest stop", "rest place", "pet
 locationReply = "I don't have maps or GPS, so I can't find places. Please look for a well-lit, safe spot to stop, like a petrol station."
 
 history = []
-maxHistoryMessages = 6
+maxHistoryMessages = 6 #3 exchanges of user and assistant messages
 
-def limitSentences(text, maxSentences=2):
+def limitSentences(text, maxSentences=2): #split text into sentences and limit to maxSentences
     sentences = re.split(r"(?<=[.!?])\s+", text.strip())
     return " ".join(sentences[:maxSentences])
 
+#answers for fixed replies
 def getReply(userText):
     lowerText = userText.lower()
     if any(word in lowerText for word in sleepyWords):
         return sleepyReply
     if any(word in lowerText for word in locationWords):
         return locationReply
-
+#----------------------------
     history.append({"role": "user", "content": userText})
     messages = (
         [{"role": "system", "content": systemPrompt}]
         + exampleMessages
-        + history
+        + history 
     )
     response = chat(
         model=modelName,
@@ -67,4 +70,8 @@ if __name__ == "__main__":
         userText = input("You: ")
         if userText.lower() == "quit":
             break
-        print("Drivy:", getReply(userText))
+        startTime = time.perf_counter()
+        reply = getReply(userText)
+        print(f"Drivy: {reply}")
+        print(f"[LLM replied in {time.perf_counter() - startTime:.1f}s]")
+        speak(reply)
