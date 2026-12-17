@@ -232,3 +232,15 @@ venv/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+
+# Environment variable variants
+.env.*
+!.env.example
