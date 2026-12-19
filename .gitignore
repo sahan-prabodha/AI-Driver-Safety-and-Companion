@@ -234,3 +234,4 @@ venv/
 Thumbs.db
 ai_companion/voices/
 ai_companion/reply.wav
+ai_companion/models/
