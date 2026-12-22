@@ -6,7 +6,7 @@ An AI-powered driver monitoring and companion system designed to improve road sa
 
 DriveSafe is an AI-powered driver safety monitoring and companion system developed as part of the Independent Study Project II (ICT 321-2) at the Department of Information and Communication Technology, Faculty of Technological Studies, Uva Wellassa University of Sri Lanka.
 
-The project aims to improve driver safety by monitoring driver behaviour, identifying potential signs of fatigue and distraction, and providing timely warnings. In addition, DriveSafe aims to introduce an intelligent voice companion to enhance the driver's overall driving experience.
+The project aims to improve driver safety by monitoring driver behaviour, identifying potential signs of fatigue and distraction, and providing timely warnings. In addition, DriveSafe aims to introduce an offline-capable intelligent voice companion to enhance the driver's overall driving experience.
 
 The system combines computer vision, artificial intelligence, and embedded systems to develop an integrated driver assistance solution.
 
@@ -27,37 +27,40 @@ DriveSafe is being developed incrementally. The following table represents the c
 
 ### Implemented Features
 
-| Feature                   | Description                               | Status    |
-| ------------------------- | ----------------------------------------- | --------- |
-| Face Detection            | Detects faces through a connected camera. | Completed |
-| Facial Landmark Detection | Detects facial landmarks using MediaPipe. | Completed |
-
-### Partially Implemented Features
-
-| Feature            | Description                                                          | Status      |
-| ------------------ | -------------------------------------------------------------------- | ----------- |
-| Driver Tracking    | Initial implementation for selecting and tracking the driver's face. | In Progress |
-| AI Voice Companion | Initial development of the intelligent companion functionality.      | In Progress |
+| Feature | Description | Status |
+|---|---|---|
+| Camera Module | Initializes the camera and captures video frames for monitoring. | Completed |
+| Face Detection | Detects faces using the BlazeFace model. | Completed |
+| Driver Tracking | Selects and tracks the initially selected driver's face. | Completed |
+| Facial Landmark Detection | Extracts facial landmarks using MediaPipe Face Landmarker. | Completed |
+| Eye Closure Detection | Uses 3D Eye Aspect Ratio (EAR) to identify eye closure. | Completed |
+| Yawning Detection | Uses 3D Mouth Aspect Ratio (MAR) to identify prolonged mouth opening. | Completed |
+| Driver Monitoring Integration | Integrates the implemented monitoring modules into a single application. | Completed |
 
 ### Features Under Development
 
-| Feature           | Description                                                                           | Status      |
-| ----------------- | ------------------------------------------------------------------------------------- | ----------- |
-| Desktop Dashboard | Development of the graphical interface for monitoring and interacting with DriveSafe. | In Progress |
+| Feature | Description | Status |
+|---|---|---|
+| GUI Design | Design of the desktop interface, including the AI Companion and Dashboard screens. | Completed |
+| Desktop GUI Development | Development of the graphical user interface based on the completed designs. | In Progress |
+| Offline LLM | Initial development of the locally running language model functionality for the AI companion. | In Progress |
 
 ### Planned Features
 
-| Feature                  | Description                                                                                           |
-| ------------------------ | ----------------------------------------------------------------------------------------------------- |
-| Eye Closure Detection    | Identify prolonged eye closure as a potential sign of driver fatigue.                                 |
-| Yawning Detection        | Identify yawning behaviour as another potential indicator of fatigue.                                 |
-| Head Direction Detection | Monitor head orientation to identify potential driver distraction.                                    |
-| Warning System           | Provide visual and audible warnings when unsafe driver behaviour is detected.                         |
-| Accident Detection       | Use sensor data to identify potential accidents.                                                      |
-| Emergency Notifications  | Notify designated emergency contacts when an accident is detected and appropriate conditions are met. |
-| Hardware Integration     | Integrate suitable embedded hardware and sensors into the system.                                     |
+| Feature | Description |
+|---|---|
+| Driver State Analysis | Combine monitoring results to determine the driver's overall condition. |
+| Head Direction Detection | Monitor head orientation to identify potential driver distraction. |
+| Warning System | Provide visual and audible warnings when unsafe driver behaviour is detected. |
+| AI Voice Companion Integration | Integrate the offline LLM with voice interaction capabilities. |
+| Desktop Dashboard Integration | Connect the dashboard with real-time driver monitoring information. |
+| Driving History | Store and display previous driving events and monitoring records. |
+| Emergency Contact Management | Allow configuration of designated emergency contacts. |
+| Accident Detection | Use sensor data to identify potential accidents. |
+| Emergency Notifications | Notify designated emergency contacts when an accident is detected and appropriate conditions are met. |
+| Hardware Integration | Integrate suitable embedded hardware and sensors into the system. |
 
-*Development statuses will be updated as the project progresses.*
+*Development statuses will be updated as the project progresses. Completed implementation does not necessarily indicate that final system testing and calibration have been completed.*
 
 ## Technologies Used
 
@@ -65,10 +68,10 @@ DriveSafe is being developed incrementally. The following table represents the c
 
 - **Python** – Primary programming language.
 - **OpenCV** – Camera access and computer vision operations.
-- **MediaPipe** – Face detection and facial landmark detection.
+- **MediaPipe** – Facial landmark detection and processing.
 - **NumPy** – Numerical computing and array operations.
-- **MediaPipe Tasks** – Facial landmark processing.
-- **TensorFlow Lite models** – Model assets used by the current face detection implementation.
+- **TensorFlow Lite** – Runs the BlazeFace face detection model.
+- **MediaPipe Tasks** – Provides the Face Landmarker functionality.
 
 ### Additional Technologies
 
@@ -76,9 +79,10 @@ The following technologies are intended for use in future development and system
 
 - **PySide6** – Desktop graphical user interface.
 - **SQLite** – Local database management.
+- **Offline LLM** – Local language model functionality for the AI companion.
 - **ESP32** – Embedded hardware integration.
 - **MPU6050** – Motion and acceleration sensing.
-- **GPS and GSM modules** – Location tracking and emergency communication.
+- **GPS and GSM Modules** – Location tracking and emergency communication.
 
 ## Project Structure
 
@@ -108,13 +112,13 @@ AI-Driver-Safety-and-Companion/
 ### Main Components
 
 - **camera.py** – Handles camera initialization, frame capture, and camera resource management.
-- **face_detection.py** – Implements face detection.
-- **face_tracking.py** – Contains the initial driver face tracking implementation.
-- **facial_landmarks.py** – Detects facial landmarks using MediaPipe.
-- **eye_detection.py** – Module reserved for eye-related detection functionality.
-- **mouth_detection.py** – Module reserved for mouth-related detection functionality.
-- **utils.py** – Utility functions used by the project.
-- **main.py** – Main entry point for the current driver monitoring implementation.
+- **face_detection.py** – Implements face detection using the BlazeFace model.
+- **face_tracking.py** – Handles initial driver selection and tracking of the selected driver's face.
+- **facial_landmarks.py** – Extracts facial landmarks using MediaPipe Face Landmarker.
+- **eye_detection.py** – Calculates 3D Eye Aspect Ratio (EAR) and identifies prolonged eye closure.
+- **mouth_detection.py** – Calculates 3D Mouth Aspect Ratio (MAR) and identifies prolonged mouth opening as a potential yawn.
+- **utils.py** – Contains utility functions used by the project.
+- **main.py** – Integrates the driver monitoring modules and runs the current monitoring application.
 - **models/** – Contains the machine learning model assets required by the monitoring system.
 
 ## Installation and Setup
@@ -176,17 +180,24 @@ To close the camera window, use the `Q` key.
 
 DriveSafe is being developed incrementally as part of the Independent Study Project II.
 
-The development process includes:
+The planned development process includes:
 
-1. Driver monitoring and facial analysis.
-2. Driver safety and warning mechanisms.
-3. Desktop dashboard and database integration.
-4. AI voice companion development.
-5. Accident detection and emergency notification integration.
-6. System integration and testing.
-7. Optional Robotic Integration (Subject to available time and budget)
+1. **Increment 1 – Basic Driver Monitoring:** Camera integration, face detection, driver tracking, facial landmark detection, eye closure detection, and yawning detection.
+2. **Increment 2 – Driver Safety:** Driver state analysis and warning mechanisms.
+3. **Increment 3 – Desktop Dashboard and Database:** GUI development, database management, and monitoring information integration.
+4. **Increment 4 – AI Voice Companion:** Offline LLM development and voice interaction.
+5. **Increment 5 – Accident Detection and Emergency Notifications:** Hardware-based accident detection and emergency communication.
+6. **Increment 6 – System Integration and Improvements:** Integration, testing, and improvements across the system.
+7. **Increment 7 – Optional Robotic Integration:** Development of an optional robotic component, subject to available time and budget.
 
-The current implementation focuses on the initial driver monitoring functionality. Other components are being developed progressively.
+**Current Progress:**
+
+- Increment 1 – Basic Driver Monitoring: Implementation completed.
+- GUI Design: Completed.
+- Desktop GUI Development: In Progress.
+- Offline LLM Development: Initial development started.
+
+The GUI and LLM components are being developed alongside the incremental driver monitoring work.
 
 ## Project Team
 
