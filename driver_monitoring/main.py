@@ -5,6 +5,7 @@ from driver_monitoring.camera import Camera
 from driver_monitoring.face_detection import FaceDetector
 from driver_monitoring.face_tracking import FaceTracker
 from driver_monitoring.facial_landmarks import FacialLandmarkDetector
+from driver_monitoring.eye_detection import EyeDetector
 
 
 def main():
@@ -13,10 +14,17 @@ def main():
     face_detector = FaceDetector()
     face_tracker = FaceTracker()
     landmark_detector = FacialLandmarkDetector()
+    eye_detector = EyeDetector()
+
+    window_name = "DriveSafe - Driver Monitoring"
 
     if camera.open_camera():
 
         try:
+            # Create a resizable camera window
+            cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
+            cv2.resizeWindow(window_name, 1280, 720)
+
             while True:
 
                 success, frame = camera.capture_frame()
@@ -78,27 +86,80 @@ def main():
                         timestamp_ms
                     )
 
-                    # Draw facial landmarks
+                    # Process eye landmarks
                     if results.face_landmarks:
 
-                        for face_landmarks in results.face_landmarks:
+                        face_landmarks = results.face_landmarks[0]
 
-                            for landmark in face_landmarks:
+                        driver_height, driver_width = driver_frame.shape[:2]
 
-                                landmark_x = x + int(landmark.x * w)
-                                landmark_y = y + int(landmark.y * h)
+                        eye_results = eye_detector.detect_eyes(
+                            face_landmarks,
+                            driver_width,
+                            driver_height
+                        )
 
-                                cv2.circle(
-                                    frame,
-                                    (landmark_x, landmark_y),
-                                    1,
-                                    (0, 255, 255),
-                                    -1
-                                )
+                        # Retrieve eye detection results
+                        right_ear = eye_results["right_eye"]["ear"]
+                        left_ear = eye_results["left_eye"]["ear"]
+                        overall_state = eye_results["overall_state"]
 
-                cv2.imshow("DriveSafe - Driver Monitoring", frame)
+                        # Display right EAR
+                        if right_ear is not None:
+                            cv2.putText(
+                                frame,
+                                f"Right EAR: {right_ear:.2f}",
+                                (20, 30),
+                                cv2.FONT_HERSHEY_SIMPLEX,
+                                0.6,
+                                (255, 255, 255),
+                                2
+                            )
 
-                if cv2.waitKey(1) & 0xFF == ord('q') or cv2.waitKey(1) & 0xFF == ord('Q'):
+                        # Display left EAR
+                        if left_ear is not None:
+                            cv2.putText(
+                                frame,
+                                f"Left EAR: {left_ear:.2f}",
+                                (20, 60),
+                                cv2.FONT_HERSHEY_SIMPLEX,
+                                0.6,
+                                (255, 255, 255),
+                                2
+                            )
+
+                        # Display overall eye state
+                        cv2.putText(
+                            frame,
+                            f"Eye State: {overall_state}",
+                            (20, 90),
+                            cv2.FONT_HERSHEY_SIMPLEX,
+                            0.6,
+                            (0, 255, 255),
+                            2
+                        )
+
+                        # Draw facial landmarks
+                        for landmark in face_landmarks:
+
+                            landmark_x = x + int(landmark.x * w)
+                            landmark_y = y + int(landmark.y * h)
+
+                            cv2.circle(
+                                frame,
+                                (landmark_x, landmark_y),
+                                1,
+                                (0, 255, 255),
+                                -1
+                            )
+
+                # Display camera feed
+                cv2.imshow(window_name, frame)
+
+                # Exit when Q is pressed
+                key = cv2.waitKey(1) & 0xFF
+
+                if key == ord('q') or key == ord('Q'):
                     break
 
         finally:
