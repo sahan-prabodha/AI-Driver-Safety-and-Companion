@@ -5,10 +5,12 @@ import time
 class MouthDetector:
 
     def __init__(self):
-        self.mar_threshold = 0.6
-        self.yawn_duration_threshold = 2.5
+        self.mar_threshold = 0.5
+        self.yawn_duration_threshold = 1.5
         self.yawn_start_time = None
         self.mouth_indices = [78, 81, 13, 311, 308, 402, 14, 178]
+        self.mar_history = []
+        self.mar_history_size = 3
 
 
     def calculate_mar(self,mouth_points):
@@ -28,6 +30,15 @@ class MouthDetector:
         return mar
 
 
+    def smooth_mar(self,mar):
+        self.mar_history.append(mar)
+        if len(self.mar_history) > self.mar_history_size:
+            self.mar_history.pop(0)
+
+        smoothed_mar = np.mean(self.mar_history)
+        return smoothed_mar
+
+
     def get_mouth_state(self,mar):
         if mar is None:
             return "UNAVAILABLE"
@@ -36,7 +47,20 @@ class MouthDetector:
         return "CLOSED"
 
 
-    def are_landmarks_valid(self,mouth_points):
+    def are_coordinates_valid(self, mouth_points, image_width, image_height):
+        for point in mouth_points:
+            x, y, z = point
+
+            if x < 0 or x >= image_width:
+                return False
+
+            if y < 0 or y >= image_height:
+                return False
+
+        return True
+
+
+    def are_landmarks_valid(self,mouth_points,image_width, image_height):
 
         if mouth_points is None:
             return False
@@ -44,20 +68,29 @@ class MouthDetector:
             return False
 
         for point in mouth_points:
+            if len(point) != 3:
+                return False
             if not np.all(np.isfinite(point)):
                 return False
+
+        if not self.are_coordinates_valid(mouth_points,image_width,image_height):
+            return False
         return True
 
 
-    def detect_mouth(self,mouth_points):
+    def detect_mouth(self,mouth_points,image_width,image_height):
 
-        if not self.are_landmarks_valid(mouth_points):
+        if not self.are_landmarks_valid(mouth_points,image_width,image_height):
+            self.mar_history.clear()
             return None, "UNAVAILABLE"
 
-        mar=self.calculate_mar(mouth_points)
+        mar = self.calculate_mar(mouth_points)
 
         if mar is None:
+            self.mar_history.clear()
             return None, "UNAVAILABLE"
+
+        mar = self.smooth_mar(mar)
 
         mouth_state = self.get_mouth_state(mar)
 
@@ -72,8 +105,8 @@ class MouthDetector:
 
             x = landmarks.x * image_width
             y = landmarks.y * image_height
-
-            mouth_points.append(np.array([x,y]))
+            z = landmarks.z * image_width
+            mouth_points.append(np.array([x,y,z]))
 
         return mouth_points
 
@@ -101,6 +134,7 @@ class MouthDetector:
     def detect_yawning_status(self,face_landmarks,image_width,image_height):
 
         if face_landmarks is None or len(face_landmarks) <= max(self.mouth_indices):
+            self.mar_history.clear()
             self.yawn_start_time = None
 
             return {
@@ -112,7 +146,7 @@ class MouthDetector:
 
         mouth_points = self.extract_mouth_points(face_landmarks,image_width,image_height)
 
-        mar, mouth_state = self.detect_mouth(mouth_points)
+        mar, mouth_state = self.detect_mouth(mouth_points,image_width,image_height)
         is_yawning, open_duration = self.detect_yawning(mouth_state)
 
         return {
@@ -121,3 +155,8 @@ class MouthDetector:
             "is_yawning" : is_yawning,
             "open_duration" : open_duration
         }
+
+
+    def reset(self):
+        self.yawn_start_time = None
+        self.mar_history.clear()

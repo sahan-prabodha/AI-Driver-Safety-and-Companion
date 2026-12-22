@@ -41,6 +41,8 @@ class EyeDetector:
             return False
 
         for point in eye_points:
+            if len(point) != 3:
+                return False
             if not np.all(np.isfinite(point)):
                 return False
 
@@ -68,8 +70,9 @@ class EyeDetector:
 
             x = landmarks.x * image_width
             y = landmarks.y * image_height
+            z = landmarks.z * image_width
 
-            eye_points.append(np.array([x,y]))
+            eye_points.append(np.array([x,y,z]))
 
         return eye_points
 
@@ -121,7 +124,8 @@ class EyeDetector:
 
         right_ear, right_eye_state = self.detect_eye(right_eye_points)
         left_ear, left_eye_state = self.detect_eye(left_eye_points)
-
+        #temp
+        print(f"Right 3D EAR: {right_ear}, Left 3D EAR: {left_ear}")
         overall_state = self.get_overall_eye_state(left_eye_state, right_eye_state)
 
         current_time = time.monotonic()
@@ -141,3 +145,6 @@ class EyeDetector:
             "prolonged_closure" : prolonged_closure,
             "closure_duration" : closure_duration
         }
+
+    def reset(self):
+        self.eye_closure_start_time = None

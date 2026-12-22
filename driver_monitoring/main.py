@@ -6,6 +6,7 @@ from driver_monitoring.face_detection import FaceDetector
 from driver_monitoring.face_tracking import FaceTracker
 from driver_monitoring.facial_landmarks import FacialLandmarkDetector
 from driver_monitoring.eye_detection import EyeDetector
+from driver_monitoring.mouth_detection import MouthDetector
 
 
 def main():
@@ -15,13 +16,14 @@ def main():
     face_tracker = FaceTracker()
     landmark_detector = FacialLandmarkDetector()
     eye_detector = EyeDetector()
+    mouth_detector = MouthDetector()
 
     window_name = "DriveSafe - Driver Monitoring"
 
     if camera.open_camera():
 
         try:
-            # Create a resizable camera window
+            # Create a resizable camera window`
             cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
             cv2.resizeWindow(window_name, 1280, 720)
 
@@ -64,7 +66,7 @@ def main():
 
                     cv2.putText(
                         frame,
-                        "Selected Driver",
+                        "Driver",
                         (x, y - 10),
                         cv2.FONT_HERSHEY_SIMPLEX,
                         0.7,
@@ -86,12 +88,14 @@ def main():
                         timestamp_ms
                     )
 
-                    # Process eye landmarks
+                    # Process facial landmarks
                     if results.face_landmarks:
 
                         face_landmarks = results.face_landmarks[0]
 
                         driver_height, driver_width = driver_frame.shape[:2]
+
+                        # Eye Detection
 
                         eye_results = eye_detector.detect_eyes(
                             face_landmarks,
@@ -167,7 +171,71 @@ def main():
                                 2
                             )
 
-                        # Draw facial landmarks
+                        # Mouth Detection
+
+                        mouth_results = mouth_detector.detect_yawning_status(
+                            face_landmarks,
+                            driver_width,
+                            driver_height
+                        )
+
+                        # Retrieve mouth detection results
+                        mar = mouth_results["mar"]
+                        mouth_state = mouth_results["mouth_state"]
+                        is_yawning = mouth_results["is_yawning"]
+                        open_duration = mouth_results["open_duration"]
+
+                        # Display MAR
+                        if mar is not None:
+
+                            cv2.putText(
+                                frame,
+                                f"MAR: {mar:.2f}",
+                                (20, 150),
+                                cv2.FONT_HERSHEY_SIMPLEX,
+                                0.6,
+                                (255, 255, 255),
+                                2
+                            )
+
+                        # Display mouth state
+                        cv2.putText(
+                            frame,
+                            f"Mouth State: {mouth_state}",
+                            (20, 180),
+                            cv2.FONT_HERSHEY_SIMPLEX,
+                            0.6,
+                            (0, 255, 255),
+                            2
+                        )
+
+                        # Display yawning status
+                        if is_yawning:
+
+                            cv2.putText(
+                                frame,
+                                "YAWNING DETECTED",
+                                (20, 210),
+                                cv2.FONT_HERSHEY_SIMPLEX,
+                                0.7,
+                                (0, 0, 255),
+                                2
+                            )
+
+                        else:
+
+                            cv2.putText(
+                                frame,
+                                f"Mouth Open Duration: {open_duration:.2f}s",
+                                (20, 210),
+                                cv2.FONT_HERSHEY_SIMPLEX,
+                                0.6,
+                                (255, 255, 255),
+                                2
+                            )
+
+                        # Draw Facial Landmarks
+
                         for landmark in face_landmarks:
 
                             landmark_x = x + int(landmark.x * w)
@@ -180,6 +248,16 @@ def main():
                                 (0, 255, 255),
                                 -1
                             )
+
+                    else:
+                        # Reset detectors when facial landmarks are unavailable
+                        eye_detector.reset()
+                        mouth_detector.reset()
+
+                else:
+                    # Reset detectors when the selected driver is unavailable
+                    eye_detector.reset()
+                    mouth_detector.reset()
 
                 # Display camera feed
                 cv2.imshow(window_name, frame)
