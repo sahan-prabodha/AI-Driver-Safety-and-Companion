@@ -36,12 +36,11 @@ DriveSafe is being developed incrementally. The following table represents the c
 | Eye Closure Detection | Uses 3D Eye Aspect Ratio (EAR) to identify eye closure. | Completed |
 | Yawning Detection | Uses 3D Mouth Aspect Ratio (MAR) to identify prolonged mouth opening. | Completed |
 | Driver Monitoring Integration | Integrates the implemented monitoring modules into a single application. | Completed |
-
+| GUI Design | Design of the desktop interface, including the AI Companion and Dashboard screens. | Completed |
 ### Features Under Development
 
 | Feature | Description | Status |
 |---|---|---|
-| GUI Design | Design of the desktop interface, including the AI Companion and Dashboard screens. | Completed |
 | Desktop GUI Development | Development of the graphical user interface based on the completed designs. | In Progress |
 | Offline LLM | Initial development of the locally running language model functionality for the AI companion. | In Progress |
 
@@ -97,8 +96,7 @@ AI-Driver-Safety-and-Companion/
 │   ├── face_tracking.py
 │   ├── facial_landmarks.py
 │   ├── main.py
-│   ├── mouth_detection.py
-│   └── utils.py
+│   └── mouth_detection.py
 │
 ├── models/
 │   ├── blaze_face_short_range.tflite
@@ -106,10 +104,11 @@ AI-Driver-Safety-and-Companion/
 │
 ├── .gitignore
 ├── README.md
+├── THIRD_PARTY_NOTICES.md
 └── requirements.txt
 ```
 
-### Main Components
+### Main Components in Increment 1
 
 - **camera.py** – Handles camera initialization, frame capture, and camera resource management.
 - **face_detection.py** – Implements face detection using the BlazeFace model.
@@ -117,7 +116,6 @@ AI-Driver-Safety-and-Companion/
 - **facial_landmarks.py** – Extracts facial landmarks using MediaPipe Face Landmarker.
 - **eye_detection.py** – Calculates 3D Eye Aspect Ratio (EAR) and identifies prolonged eye closure.
 - **mouth_detection.py** – Calculates 3D Mouth Aspect Ratio (MAR) and identifies prolonged mouth opening as a potential yawn.
-- **utils.py** – Contains utility functions used by the project.
 - **main.py** – Integrates the driver monitoring modules and runs the current monitoring application.
 - **models/** – Contains the machine learning model assets required by the monitoring system.
 
