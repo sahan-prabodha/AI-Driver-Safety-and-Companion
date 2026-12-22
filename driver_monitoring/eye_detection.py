@@ -1,10 +1,12 @@
+import time
 import numpy as np
-
 
 class EyeDetector:
 
     def __init__(self):
         self.ear_threshold = 0.25
+        self.eye_closure_duration_threshold = 1.5
+        self.eye_closure_start_time = None
         self.right_eye_indices = [33, 160, 158, 133, 153, 144]
         self.left_eye_indices = [362, 385, 387, 263, 373, 380]
 
@@ -90,6 +92,24 @@ class EyeDetector:
         return "PARTIALLY_CLOSED"
 
 
+    def  detect_prolonged_closure(self,overall_state,current_time):
+
+        if overall_state == "CLOSED":
+            if self.eye_closure_start_time is None:
+                self.eye_closure_start_time = current_time
+
+            closure_duration = current_time - self.eye_closure_start_time
+
+            if closure_duration >= self.eye_closure_duration_threshold:
+                return True, closure_duration
+
+            return False,closure_duration
+
+        else:
+            self.eye_closure_start_time = None
+            return False,0.0
+
+
 
     def detect_eyes(self, face_landmarks, image_width, image_height):
 
@@ -104,6 +124,10 @@ class EyeDetector:
 
         overall_state = self.get_overall_eye_state(left_eye_state, right_eye_state)
 
+        current_time = time.monotonic()
+
+        prolonged_closure, closure_duration = self.detect_prolonged_closure(overall_state, current_time)
+
         return {
             "right_eye" : {
                 "ear" : right_ear,
@@ -113,5 +137,7 @@ class EyeDetector:
                 "ear" : left_ear,
                 "state" : left_eye_state
             },
-            "overall_state" : overall_state
+            "overall_state" : overall_state,
+            "prolonged_closure" : prolonged_closure,
+            "closure_duration" : closure_duration
         }
