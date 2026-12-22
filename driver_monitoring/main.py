@@ -104,6 +104,9 @@ def main():
                         left_ear = eye_results["left_eye"]["ear"]
                         overall_state = eye_results["overall_state"]
 
+                        prolonged_closure = eye_results["prolonged_closure"]
+                        closure_duration = eye_results["closure_duration"]
+
                         # Display right EAR
                         if right_ear is not None:
                             cv2.putText(
@@ -138,6 +141,31 @@ def main():
                             (0, 255, 255),
                             2
                         )
+
+                        # Display prolonged eye closure status
+                        if prolonged_closure:
+
+                            cv2.putText(
+                                frame,
+                                "PROLONGED EYE CLOSURE",
+                                (20, 120),
+                                cv2.FONT_HERSHEY_SIMPLEX,
+                                0.7,
+                                (0, 0, 255),
+                                2
+                            )
+
+                        else:
+
+                            cv2.putText(
+                                frame,
+                                f"Closure Duration: {closure_duration:.2f}s",
+                                (20, 120),
+                                cv2.FONT_HERSHEY_SIMPLEX,
+                                0.6,
+                                (255, 255, 255),
+                                2
+                            )
 
                         # Draw facial landmarks
                         for landmark in face_landmarks:
