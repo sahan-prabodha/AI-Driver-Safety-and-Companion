@@ -8,7 +8,8 @@ from vosk import Model, KaldiRecognizer, SetLogLevel
 SetLogLevel(-1)
 
 baseFolder = Path(__file__).parent
-modelPath = baseFolder / "models" / "vosk-model-small-en-us-0.15"
+modelFolderName = "vosk-model-small-en-in-0.4"
+modelPath = baseFolder / "models" / modelFolderName
 sampleRate = 16000
 
 model = Model(str(modelPath))
