@@ -111,6 +111,10 @@ def main():
                         prolonged_closure = eye_results["prolonged_closure"]
                         closure_duration = eye_results["closure_duration"]
 
+                        visibility_status = eye_results["visibility_status"]
+                        visibility_consistency = eye_results["visibility_consistency"]
+                        confirmed_visibility = visibility_consistency["confirmed_status"]
+
                         # Display right EAR
                         if right_ear is not None:
                             cv2.putText(
@@ -146,13 +150,36 @@ def main():
                             2
                         )
 
+                        # Display eye visibility status
+                        cv2.putText(
+                            frame,
+                            f"Eye Visibility: {visibility_status}",
+                            (20, 120),
+                            cv2.FONT_HERSHEY_SIMPLEX,
+                            0.6,
+                            (0, 255, 255),
+                            2
+                        )
+
+                        # Display confirmed eye visibility
+                        if confirmed_visibility is not None:
+                            cv2.putText(
+                                frame,
+                                f"Confirmed Visibility: {confirmed_visibility}",
+                                (20, 180),
+                                cv2.FONT_HERSHEY_SIMPLEX,
+                                0.6,
+                                (255, 255, 0),
+                                2
+                            )
+
                         # Display prolonged eye closure status
                         if prolonged_closure:
 
                             cv2.putText(
                                 frame,
                                 "PROLONGED EYE CLOSURE",
-                                (20, 120),
+                                (20, 150),
                                 cv2.FONT_HERSHEY_SIMPLEX,
                                 0.7,
                                 (0, 0, 255),
@@ -164,7 +191,7 @@ def main():
                             cv2.putText(
                                 frame,
                                 f"Closure Duration: {closure_duration:.2f}s",
-                                (20, 120),
+                                (20, 150),
                                 cv2.FONT_HERSHEY_SIMPLEX,
                                 0.6,
                                 (255, 255, 255),
@@ -191,7 +218,7 @@ def main():
                             cv2.putText(
                                 frame,
                                 f"MAR: {mar:.2f}",
-                                (20, 150),
+                                (20, 210),
                                 cv2.FONT_HERSHEY_SIMPLEX,
                                 0.6,
                                 (255, 255, 255),
@@ -202,7 +229,7 @@ def main():
                         cv2.putText(
                             frame,
                             f"Mouth State: {mouth_state}",
-                            (20, 180),
+                            (20, 240),
                             cv2.FONT_HERSHEY_SIMPLEX,
                             0.6,
                             (0, 255, 255),
@@ -215,7 +242,7 @@ def main():
                             cv2.putText(
                                 frame,
                                 "YAWNING DETECTED",
-                                (20, 210),
+                                (20, 270),
                                 cv2.FONT_HERSHEY_SIMPLEX,
                                 0.7,
                                 (0, 0, 255),
@@ -227,7 +254,7 @@ def main():
                             cv2.putText(
                                 frame,
                                 f"Mouth Open Duration: {open_duration:.2f}s",
-                                (20, 210),
+                                (20, 270),
                                 cv2.FONT_HERSHEY_SIMPLEX,
                                 0.6,
                                 (255, 255, 255),
