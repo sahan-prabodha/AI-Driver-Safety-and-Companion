@@ -1,3 +1,7 @@
+@"
 ollama
-vosk
+piper-tts
+faster-whisper
 sounddevice
+numpy
+"@ | Out-File ai_companion\requirements.txt -Encoding ascii
